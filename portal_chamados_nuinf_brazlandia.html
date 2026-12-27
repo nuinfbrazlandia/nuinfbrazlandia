@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Chamados — NUINF Brazlândia</title>
+  <style>
+    :root {
+      --primary: #1F3A52;
+      --primary-light: #2E5673;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --border: #CFD8E3;
+      --text: #1E293B;
+      --muted: #526477;
+      --success: #1B7F4E;
+      --success-bg: #E7F6EE;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 4px solid var(--primary-light);
+    }
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    header h1 { font-size: 1.35rem; font-weight: 700; }
+    header p { font-size: 0.88rem; color: #D7E3EE; }
+    .badge-cloud {
+      font-size: 0.78rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ADE80;
+    }
+    .dot.offline { background: #FBBF24; }
+    main {
+      max-width: 980px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.65rem 1.1rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 6px rgba(31,58,82,0.05);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(46,86,115,0.14);
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+    .btn {
+      padding: 0.7rem 1.25rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+    }
+    .alert {
+      margin-top: 1.25rem;
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-success {
+      background: var(--success-bg);
+      border-color: #A7F3D0;
+      color: var(--success);
+    }
+    .alert-warning {
+      background: var(--warning-bg);
+      border-color: #FDE68A;
+      color: var(--warning);
+    }
+    .protocol-box {
+      margin-top: 0.5rem;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.03em;
+    }
+    .kb-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      background: #FAFBFD;
+    }
+    .kb-item h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+    .kb-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .notice {
+      font-size: 0.82rem;
+      background: #EEF3F8;
+      border-left: 4px solid var(--primary-light);
+      padding: 0.75rem 0.9rem;
+      border-radius: 6px;
+      color: var(--primary);
+      margin-bottom: 1.25rem;
+    }
+    .hidden { display: none; }
+    @media print {
+      header, .tabs, .actions, .notice { display: none !important; }
+      .card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Portal de Suporte de TI — NUINF</h1>
+        <p>Administração Regional de Brazlândia • Abertura de Chamados</p>
+      </div>
+      <div class="badge-cloud" id="cloudStatus">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Integrado ao Google Sheets</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="trocarAba('abrir', this)">Abrir Chamado</button>
+      <button class="tab-btn" onclick="trocarAba('ajuda', this)">Ajuda Rápida (Antes de Abrir)</button>
+    </div>
+
+    <section id="aba-abrir" class="card">
+      <div class="notice">
+        <strong>Atenção:</strong> não informe senhas, CPF ou dados sigilosos de processos neste formulário. Para anexos formais ou demandas patrimoniais, utilize o <strong>SEI</strong>.
+      </div>
+
+      <form id="formChamado">
+        <div class="grid-2">
+          <div class="field">
+            <label for="solicitante">Seu Nome *</label>
+            <input type="text" id="solicitante" required placeholder="Ex.: Maria Silva" />
+          </div>
+          <div class="field">
+            <label for="setor">Setor / Unidade *</label>
+            <input type="text" id="setor" required placeholder="Ex.: GEINF, Protocolo, GAB, RH..." />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="prioridade">Urgência / Prioridade *</label>
+            <select id="prioridade" required>
+              <option value="Média" selected>Média — atrapalha, mas consigo contornar</option>
+              <option value="Alta">Alta — serviço parado / afeta atendimento ao público</option>
+              <option value="Baixa">Baixa — solicitação simples ou dúvida</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="escopo">Escopo do Problema *</label>
+            <select id="escopo" required>
+              <option value="Só este usuário">Só no meu computador / usuário</option>
+              <option value="Vários usuários">Vários usuários do setor afetados</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="canal">Canal de Registro</label>
+            <select id="canal">
+              <option value="Portal Web" selected>Portal Web</option>
+              <option value="SEI">SEI</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Telefone">Telefone</option>
+              <option value="Presencial">Presencial</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tombamento">Tombamento do Equipamento (opcional)</label>
+            <input type="text" id="tombamento" placeholder="Ex.: 00123456" />
+            <div class="hint">Número da plaqueta patrimonial, se aplicável.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sintoma">Descreva o problema *</label>
+          <textarea id="sintoma" required placeholder="Explique o que está acontecendo, mensagens de erro e desde quando começou..."></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary" id="btnEnviar">Enviar Chamado</button>
+          <button type="reset" class="btn btn-secondary">Limpar Formulário</button>
+        </div>
+      </form>
+
+      <div id="resultadoBox" class="alert">
+        <div id="resultadoTitulo" style="font-weight:700;"></div>
+        <div class="protocol-box" id="protocoloGerado"></div>
+        <p id="resultadoDetalhe" style="font-size:0.88rem; margin-top:0.35rem;"></p>
+        <div class="actions" style="margin-top:0.85rem;">
+          <button type="button" class="btn btn-secondary" onclick="copiarResumo()">Copiar Resumo (WhatsApp/SEI)</button>
+          <button type="button" class="btn btn-secondary" onclick="baixarCSV()">Baixar CSV</button>
+          <button type="button" class="btn btn-secondary" onclick="window.print()">Imprimir Comprovante</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="aba-ajuda" class="card hidden">
+      <h2 style="font-size:1.1rem; color:var(--primary); margin-bottom:0.75rem;">Checklist Rápido — Resolva em 2 minutos</h2>
+      <div class="kb-item">
+        <h3>1. Sem internet ou rede fora do ar</h3>
+        <p>Verifique se o cabo de rede atrás do computador está firme (com a luz piscando) e se outros colegas do setor também estão sem acesso. Se for geral, informe "Vários usuários" ao abrir o chamado.</p>
+      </div>
+      <div class="kb-item">
+        <h3>2. Impressora não imprime</h3>
+        <p>Confirme se há papel na bandeja, se o visor não exibe erro de toner/atolamento e se a impressora correta está selecionada. Reiniciar a impressora resolve a maioria das filas travadas.</p>
+      </div>
+      <div class="kb-item">
+        <h3>3. Computador lento ou travado</h3>
+        <p>Salve seus arquivos e reinicie o equipamento completamente (menu Iniciar → Reiniciar, não apenas desligar e ligar o monitor).</p>
+      </div>
+      <div class="kb-item">
+        <h3>4. Acesso ao SEI, e-mail ou sistemas</h3>
+        <p>Teste abrir em uma janela anônima do navegador ou limpar o cache. Se a senha expirou, informe no chamado que precisa de redefinição de acesso (nunca envie sua senha antiga).</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwULE_GyTDJ_AjxEZrgOIDGAyWXDYbgZf_COnBcbi5Yh22TuPGtLaMd4i2n92LaWARB/exec";
+    const STORAGE_KEY = "nuinf_brazlandia_chamados_v1";
+    let ultimoChamado = null;
+
+    function trocarAba(nome, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("aba-abrir").classList.toggle("hidden", nome !== "abrir");
+      document.getElementById("aba-ajuda").classList.toggle("hidden", nome !== "ajuda");
+    }
+
+    function formatarAgora() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function lerLocal() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function salvarLocal(item) {
+      const lista = lerLocal();
+      lista.unshift(item);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+    }
+
+    async function enviarChamadoSheets(dados) {
+      const res = await fetch(SHEETS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "create", ...dados })
+      });
+      if (!res.ok) throw new Error("Falha HTTP " + res.status);
+      return res.json();
+    }
+
+    document.getElementById("formChamado").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnEnviar");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      const payload = {
+        data_hora: formatarAgora(),
+        canal: document.getElementById("canal").value,
+        setor: document.getElementById("setor").value.trim(),
+        solicitante: document.getElementById("solicitante").value.trim(),
+        prioridade: document.getElementById("prioridade").value,
+        escopo: document.getElementById("escopo").value,
+        tombamento: document.getElementById("tombamento").value.trim(),
+        sintoma: document.getElementById("sintoma").value.trim(),
+        acao: "",
+        status: "Aberto",
+        fcr: "Não",
+        tecnico: "Pendente",
+        tempo_min: 0
+      };
+
+      const box = document.getElementById("resultadoBox");
+      const titulo = document.getElementById("resultadoTitulo");
+      const protoEl = document.getElementById("protocoloGerado");
+      const det = document.getElementById("resultadoDetalhe");
+      const dot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+
+      try {
+        const resp = await enviarChamadoSheets(payload);
+        const protocolo = resp.id || `NUINF-${new Date().getFullYear()}-TEMP`;
+        ultimoChamado = { id: protocolo, ...payload };
+        salvarLocal(ultimoChamado);
+
+        box.className = "alert alert-success show";
+        titulo.textContent = "Chamado enviado com sucesso para o NUINF!";
+        protoEl.textContent = `Protocolo: ${protocolo}`;
+        det.textContent = "Seu chamado já foi registrado na planilha central em tempo real e aparecerá no painel da equipe.";
+        dot.classList.remove("offline");
+        statusText.textContent = "Integrado ao Google Sheets";
+      } catch (err) {
+        const seq = lerLocal().length + 1;
+        const protocolo = `NUINF-${new Date().getFullYear()}-${String(seq).padStart(3, "0")}-LOCAL`;
+        ultimoChamado = { id: protocolo, ...payload };
+        salvarLocal(ultimoChamado);
+
+        box.className = "alert alert-warning show";
+        titulo.textContent = "Sem conexão com a planilha — salvo localmente!";
+        protoEl.textContent = `Protocolo provisório: ${protocolo}`;
+        det.textContent = "Não foi possível alcançar o Google Sheets agora. Use 'Copiar Resumo' e envie no WhatsApp do NUINF/SEI ou baixe o CSV.";
+        dot.classList.add("offline");
+        statusText.textContent = "Modo contingência local";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enviar Chamado";
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+
+    function copiarResumo() {
+      if (!ultimoChamado) return;
+      const c = ultimoChamado;
+      const texto = [
+        `*CHAMADO NUINF BRAZLÂNDIA*`,
+        `Protocolo: ${c.id}`,
+        `Data/Hora: ${c.data_hora}`,
+        `Setor: ${c.setor}`,
+        `Solicitante: ${c.solicitante}`,
+        `Prioridade: ${c.prioridade} (${c.escopo})`,
+        c.tombamento ? `Tombamento: ${c.tombamento}` : null,
+        `Problema: ${c.sintoma}`
+      ].filter(Boolean).join("\n");
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Resumo copiado! Agora é só colar no WhatsApp do NUINF ou no SEI.");
+      });
+    }
+
+    function baixarCSV() {
+      if (!ultimoChamado) return;
+      const c = ultimoChamado;
+      const headers = ["ID","Data/Hora","Canal","Setor","Solicitante","Prioridade","Escopo","Tombamento","Sintoma","Ação","Status","FCR","Técnico","Tempo (min)"];
+      const vals = [c.id, c.data_hora, c.canal, c.setor, c.solicitante, c.prioridade, c.escopo, c.tombamento, c.sintoma, c.acao, c.status, c.fcr, c.tecnico, c.tempo_min];
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + headers.map(esc).join(",") + "\n" + vals.map(esc).join(",");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${c.id}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

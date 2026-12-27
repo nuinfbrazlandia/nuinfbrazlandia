@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Gestão de TI — NUINF Brazlândia</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #1F3A52;
+      --primary-light: #2E5673;
+      --bg: #F4F7FA;
+      --card: #FFFFFF;
+      --border: #CFD8E3;
+      --text: #1E293B;
+      --muted: #526477;
+      --success: #1B7F4E;
+      --warning: #B45309;
+      --danger: #B91C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.15rem 1.5rem;
+      border-bottom: 4px solid var(--primary-light);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; }
+    header p { font-size: 0.85rem; color: #D7E3EE; }
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-light {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.3);
+    }
+    .btn-light.active {
+      background: #F59E0B;
+      color: #1E293B;
+      border-color: #F59E0B;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border-color: var(--border);
+    }
+    main {
+      max-width: 1240px;
+      margin: 1.25rem auto;
+      padding: 0 1rem 3rem;
+    }
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      border-left: 4px solid var(--primary);
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 0.25rem;
+    }
+    .charts {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) { .charts { grid-template-columns: 1fr; } }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem;
+    }
+    .card h2 {
+      font-size: 1rem;
+      color: var(--primary);
+      margin-bottom: 0.85rem;
+    }
+    .filters {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .filters input, .filters select {
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 980px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #EEF3F8;
+      color: var(--primary);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-alta { background: #FEE2E2; color: #B91C1C; }
+    .p-media { background: #FEF3C7; color: #B45309; }
+    .p-baixa { background: #E7F6EE; color: #1B7F4E; }
+    .kb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    @media (max-width: 720px) { .kb-grid { grid-template-columns: 1fr; } }
+    .kb-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem;
+      background: #FAFBFD;
+    }
+    .kb-card h3 { font-size: 0.94rem; color: var(--primary); margin-bottom: 0.25rem; }
+    .kb-card p { font-size: 0.84rem; color: var(--muted); }
+    .hidden { display: none; }
+    .inline-select {
+      padding: 0.3rem 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1 id="hdrTitle">Painel de Suporte de TI — NUINF Brazlândia</h1>
+        <p id="hdrSub">Administração Regional de Brazlândia • Sincronizado com Google Sheets</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-light" id="btnSync" onclick="sincronizarPainel()">↻ Atualizar Agora</button>
+        <button class="btn btn-light" id="btnAnon" onclick="toggleAnon()">Modo LinkedIn (Anonimizado)</button>
+        <button class="btn btn-light" onclick="exportarCSV()">Exportar CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="sync-bar">
+      <span id="syncInfo">Conectando ao Google Sheets...</span>
+      <span>Atualização automática a cada 30s</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="trocarAba('painel', this)">Painel Mensal</button>
+      <button class="tab-btn" onclick="trocarAba('chamados', this)">Chamados</button>
+      <button class="tab-btn" onclick="trocarAba('kb', this)">Base de Conhecimento</button>
+    </div>
+
+    <section id="aba-painel">
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Total de Chamados</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Resolvidos (FCR)</div>
+          <div class="kpi-value" id="kpiFcr">0.0%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Em Aberto / Escalados</div>
+          <div class="kpi-value" id="kpiAbertos">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Tempo Médio (min)</div>
+          <div class="kpi-value" id="kpiTempo">0</div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div class="card">
+          <h2>Chamados por Status</h2>
+          <canvas id="chartStatus" height="170"></canvas>
+        </div>
+        <div class="card">
+          <h2>Chamados por Prioridade</h2>
+          <canvas id="chartPrioridade" height="170"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="aba-chamados" class="card hidden">
+      <div class="filters">
+        <input type="text" id="busca" placeholder="Buscar por protocolo, setor, sintoma..." oninput="renderTabela()" />
+        <select id="filtroStatus" onchange="renderTabela()">
+          <option value="">Todos os Status</option>
+          <option value="Aberto">Aberto</option>
+          <option value="Em atendimento">Em atendimento</option>
+          <option value="Aguardando peça">Aguardando peça</option>
+          <option value="Escalado">Escalado</option>
+          <option value="Resolvido">Resolvido</option>
+        </select>
+        <select id="filtroPrioridade" onchange="renderTabela()">
+          <option value="">Todas as Prioridades</option>
+          <option value="Alta">Alta</option>
+          <option value="Média">Média</option>
+          <option value="Baixa">Baixa</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Protocolo</th>
+              <th>Data/Hora</th>
+              <th>Canal</th>
+              <th>Setor</th>
+              <th>Solicitante</th>
+              <th>Prioridade</th>
+              <th>Tombamento</th>
+              <th>Sintoma</th>
+              <th>Status</th>
+              <th>FCR</th>
+              <th>Tempo (min)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaCorpo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="aba-kb" class="card hidden">
+      <h2>Base de Conhecimento Local (KB)</h2>
+      <div class="kb-grid">
+        <div class="kb-card"><h3>KB-001 • Impressora em rede offline</h3><p>Reiniciar spooler, validar IP fixo/cabo e checar fila travada no servidor.</p></div>
+        <div class="kb-card"><h3>KB-002 • Estação sem acesso à rede</h3><p>Testar patch cord, porta do switch, IP/DNS e escopo (usuário vs setor).</p></div>
+        <div class="kb-card"><h3>KB-003 • Lentidão e travamentos</h3><p>Conferir disco/RAM, inicializar serviços essenciais e registrar no patrimônio se houver troca.</p></div>
+        <div class="kb-card"><h3>KB-004 • Acesso a SEI / E-mail</h3><p>Orientar redefinição pelos canais oficiais; nunca registrar senhas em chamados.</p></div>
+        <div class="kb-card"><h3>KB-005 • Troca de periférico / peça</h3><p>Vincular número de tombamento e formalizar movimentação patrimonial quando aplicável.</p></div>
+        <div class="kb-card"><h3>KB-006 • Suspeita de malware / phishing</h3><p>Isolar máquina da rede, não clicar em links e escalar imediatamente.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SHEETS_URL = "https://script.google.com/macros/s/AKfycbwULE_GyTDJ_AjxEZrgOIDGAyWXDYbgZf_COnBcbi5Yh22TuPGtLaMd4i2n92LaWARB/exec";
+    const STORAGE_KEY = "nuinf_brazlandia_chamados_v1";
+    let chamados = [];
+    let anonMode = false;
+    let chartStatus = null;
+    let chartPrioridade = null;
+
+    function trocarAba(nome, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("aba-painel").classList.toggle("hidden", nome !== "painel");
+      document.getElementById("aba-chamados").classList.toggle("hidden", nome !== "chamados");
+      document.getElementById("aba-kb").classList.toggle("hidden", nome !== "kb");
+    }
+
+    function toggleAnon() {
+      anonMode = !anonMode;
+      const btn = document.getElementById("btnAnon");
+      btn.classList.toggle("active", anonMode);
+      document.getElementById("hdrTitle").textContent = anonMode
+        ? "Painel de Suporte de TI — Demonstração (Anonimizado)"
+        : "Painel de Suporte de TI — NUINF Brazlândia";
+      document.getElementById("hdrSub").textContent = anonMode
+        ? "Modelo de gestão baseado nos fundamentos do CCST IT Support"
+        : "Administração Regional de Brazlândia • Sincronizado com Google Sheets";
+      renderTabela();
+    }
+
+    function normalizar(raw) {
+      return {
+        id: raw["ID"] ?? raw.id ?? "",
+        data_hora: raw["Data/Hora"] ?? raw.data_hora ?? "",
+        canal: raw["Canal"] ?? raw.canal ?? "",
+        setor: raw["Setor"] ?? raw.setor ?? "",
+        solicitante: raw["Solicitante"] ?? raw.solicitante ?? "",
+        prioridade: raw["Prioridade"] ?? raw.prioridade ?? "Média",
+        escopo: raw["Escopo"] ?? raw.escopo ?? "",
+        tombamento: raw["Tombamento"] ?? raw.tombamento ?? "",
+        sintoma: raw["Sintoma"] ?? raw.sintoma ?? "",
+        acao: raw["Ação"] ?? raw.acao ?? "",
+        status: raw["Status"] ?? raw.status ?? "Aberto",
+        fcr: raw["FCR"] ?? raw.fcr ?? "Não",
+        tecnico: raw["Técnico"] ?? raw.tecnico ?? "Pendente",
+        tempo_min: Number(raw["Tempo (min)"] ?? raw.tempo_min ?? 0) || 0
+      };
+    }
+
+    async function sincronizarPainel() {
+      const info = document.getElementById("syncInfo");
+      try {
+        const res = await fetch(`${SHEETS_URL}?t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        chamados = Array.isArray(data) ? data.map(normalizar) : [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chamados));
+        info.textContent = `Última sincronização com Google Sheets: ${new Date().toLocaleTimeString("pt-BR")} (${chamados.length} registros)`;
+      } catch (e) {
+        try {
+          chamados = (JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")).map(normalizar);
+        } catch { chamados = []; }
+        info.textContent = "Sem resposta do Google Sheets — exibindo cache local.";
+      }
+      renderTudo();
+    }
+
+    async function atualizarChamado(id, campos) {
+      const idx = chamados.findIndex(c => c.id === id);
+      if (idx >= 0) {
+        chamados[idx] = { ...chamados[idx], ...campos };
+        renderKPIs();
+        renderCharts();
+      }
+      try {
+        await fetch(SHEETS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "update", id, ...campos })
+        });
+        document.getElementById("syncInfo").textContent = `Chamado ${id} atualizado na planilha às ${new Date().toLocaleTimeString("pt-BR")}.`;
+      } catch (e) {
+        document.getElementById("syncInfo").textContent = `Alteração de ${id} salva apenas localmente (erro de rede).`;
+      }
+    }
+
+    function renderTudo() {
+      renderKPIs();
+      renderCharts();
+      renderTabela();
+    }
+
+    function renderKPIs() {
+      const total = chamados.length;
+      const resolvidos = chamados.filter(c => c.status === "Resolvido");
+      const fcrSim = chamados.filter(c => c.fcr === "Sim").length;
+      const abertos = chamados.filter(c => c.status !== "Resolvido").length;
+      const tempos = chamados.map(c => c.tempo_min).filter(t => t > 0);
+      const tempoMedio = tempos.length ? Math.round(tempos.reduce((a,b) => a+b, 0) / tempos.length) : 0;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiFcr").textContent = total ? `${((fcrSim / total) * 100).toFixed(1)}%` : "0.0%";
+      document.getElementById("kpiAbertos").textContent = abertos;
+      document.getElementById("kpiTempo").textContent = tempoMedio;
+    }
+
+    function renderCharts() {
+      const statusLabels = ["Aberto", "Em atendimento", "Aguardando peça", "Escalado", "Resolvido"];
+      const statusCounts = statusLabels.map(s => chamados.filter(c => c.status === s).length);
+
+      const prioLabels = ["Alta", "Média", "Baixa"];
+      const prioCounts = prioLabels.map(p => chamados.filter(c => c.prioridade === p).length);
+
+      if (chartStatus) chartStatus.destroy();
+      chartStatus = new Chart(document.getElementById("chartStatus"), {
+        type: "bar",
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            label: "Chamados",
+            data: statusCounts,
+            backgroundColor: ["#2E5673", "#3B82F6", "#F59E0B", "#B91C1C", "#1B7F4E"],
+            borderRadius: 6
+          }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      if (chartPrioridade) chartPrioridade.destroy();
+      chartPrioridade = new Chart(document.getElementById("chartPrioridade"), {
+        type: "doughnut",
+        data: {
+          labels: prioLabels,
+          datasets: [{
+            data: prioCounts,
+            backgroundColor: ["#B91C1C", "#D97706", "#1B7F4E"]
+          }]
+        }
+      });
+    }
+
+    function renderTabela() {
+      const busca = document.getElementById("busca").value.toLowerCase();
+      const fStatus = document.getElementById("filtroStatus").value;
+      const fPrio = document.getElementById("filtroPrioridade").value;
+      const tbody = document.getElementById("tabelaCorpo");
+
+      const filtrados = chamados.filter(c => {
+        if (fStatus && c.status !== fStatus) return false;
+        if (fPrio && c.prioridade !== fPrio) return false;
+        if (busca) {
+          const hay = `${c.id} ${c.setor} ${c.solicitante} ${c.sintoma} ${c.tombamento}`.toLowerCase();
+          if (!hay.includes(busca)) return false;
+        }
+        return true;
+      });
+
+      if (!filtrados.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:#526477; padding:1.25rem;">Nenhum chamado encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map((c, i) => {
+        const pClass = c.prioridade === "Alta" ? "p-alta" : (c.prioridade === "Baixa" ? "p-baixa" : "p-media");
+        const setor = anonMode ? `Setor ${i+1}` : c.setor;
+        const solic = anonMode ? `Servidor ${i+1}` : c.solicitante;
+        const tomb = anonMode ? (c.tombamento ? "••••••••" : "-") : (c.tombamento || "-");
+        return `
+          <tr>
+            <td><strong>${c.id}</strong></td>
+            <td>${c.data_hora}</td>
+            <td>${c.canal}</td>
+            <td>${setor}</td>
+            <td>${solic}</td>
+            <td><span class="pill ${pClass}">${c.prioridade}</span></td>
+            <td>${tomb}</td>
+            <td style="max-width:260px;">${c.sintoma}</td>
+            <td>
+              <select class="inline-select" onchange="atualizarChamado('${c.id}', { status: this.value })">
+                ${["Aberto","Em atendimento","Aguardando peça","Escalado","Resolvido"].map(s => `<option value="${s}" ${c.status===s?"selected":""}>${s}</option>`).join("")}
+              </select>
+            </td>
+            <td>
+              <select class="inline-select" onchange="atualizarChamado('${c.id}', { fcr: this.value })">
+                <option value="Não" ${c.fcr==="Não"?"selected":""}>Não</option>
+                <option value="Sim" ${c.fcr==="Sim"?"selected":""}>Sim</option>
+              </select>
+            </td>
+            <td>
+              <input type="number" min="0" style="width:68px;" class="inline-select" value="${c.tempo_min}"
+                onchange="atualizarChamado('${c.id}', { tempo_min: Number(this.value)||0 })" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportarCSV() {
+      const headers = ["ID","Data/Hora","Canal","Setor","Solicitante","Prioridade","Escopo","Tombamento","Sintoma","Ação","Status","FCR","Técnico","Tempo (min)"];
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const linhas = [headers.map(esc).join(",")];
+      chamados.forEach(c => {
+        linhas.push([c.id, c.data_hora, c.canal, c.setor, c.solicitante, c.prioridade, c.escopo, c.tombamento, c.sintoma, c.acao, c.status, c.fcr, c.tecnico, c.tempo_min].map(esc).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "nuinf_brazlandia_chamados.csv";
+      a.click();
+    }
+
+    sincronizarPainel();
+    setInterval(sincronizarPainel, 30000);
+  </script>
+</body>
+</html>
